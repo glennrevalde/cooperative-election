@@ -1,0 +1,15 @@
+# Cooperative Election System - Apache 2.4
+Options -Indexes
+DirectoryIndex index.php
+
+# Never serve these, even if a folder .htaccess is missing.
+RedirectMatch 404 ^/(.*/)?(includes|config|storage|sql|cli|tests)/
+RedirectMatch 404 /\.(git|env|ht)
+<FilesMatch "\.(sql|md|log|enc|json|bak)$">
+    Require all denied
+</FilesMatch>
+
+# Uploaded files are only ever read through image.php and download.php.
+<IfModule mod_php.c>
+    php_flag display_errors off
+</IfModule>

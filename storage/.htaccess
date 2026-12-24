@@ -1,0 +1,6 @@
+# No web access, and never run scripts from here.
+Require all denied
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+RemoveHandler .php .phtml .php3 .php4 .php5 .php7 .php8
