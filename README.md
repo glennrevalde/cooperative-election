@@ -52,23 +52,17 @@ Members use `http://localhost/cooperative-election/vote/index.php?db=demo` (the 
 
 ## 3. Demo accounts
 
-All staff accounts use two-factor sign-in. For the demo accounts only, one shared authenticator key is pre-set so you can test quickly. In Google Authenticator or Microsoft Authenticator choose "Enter a setup key", name it "Demo staff", and type:
-
-```
-JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP
-```
+Staff sign in with a username and password.
 
 | Username | Password | Role in the demo database |
 |---|---|---|
-| superadmin | SuperAdmin@2026 | Super Admin (sets a new password and its own two-factor at first sign-in) |
+| superadmin | SuperAdmin@2026 | Super Admin (sets a new password at first sign-in) |
 | admin | Demo@2026 | System Administrator |
 | chair | Demo@2026 | ElecCom Chair |
 | elecom1 | Demo@2026 | ElecCom Member |
 | elecom2 | Demo@2026 | ElecCom Member |
 | officer | Demo@2026 | Kiosk Officer |
 | auditor | Demo@2026 | Watcher or Auditor |
-
-The same 6-digit code cannot be used twice. If you sign in and approve within the same 30 seconds, wait for the next code.
 
 Election key passphrases (needed at the canvass, any two of the three):
 
@@ -99,7 +93,7 @@ The Super Admin manages the system as a whole and does not run elections.
 
 - **Databases**: each cooperative election runs in its own MySQL database. Super Admin > Databases can create a new database (clean or with sample data), register one that already exists, switch a database on or off, set the default database for members and kiosks, and test the connection.
 - **Switching**: the database menu at the top switches between databases. Staff who have access to more than one database see the same menu.
-- **Users**: create staff accounts with a temporary password; the user sets a new password and two-factor sign-in at first sign-in. Reset passwords, reset two-factor, unlock and disable accounts.
+- **Users**: create staff accounts with a temporary password; the user sets a new password at first sign-in. Reset passwords, unlock and disable accounts.
 - **Access**: give each user one or more roles per database, either on the user's page or under Access by database.
 
 Roles:
@@ -116,7 +110,7 @@ Keep duties apart: a System Administrator should not also be on the Election Com
 
 ## 5. Running an election
 
-Every status change needs two Election Committee members: one requests it on the election page, a second approves it under Approvals with password and two-factor code. The Chair must be one of the two.
+Every status change needs two Election Committee members: one requests it on the election page, a second approves it under Approvals by entering their password. The Chair must be one of the two.
 
 1. **Draft**: create the election, add positions and vacancies, qualification rules, staggered terms and voter eligibility rules.
 2. **Candidate Filing**: add candidates (or members file online from the member portal). Upload photos, qualifications and screening documents.
@@ -192,7 +186,7 @@ Restore a backup: `php cli/restore_backup.php storage/backups/FILE.sql.gz.enc > 
 - One member, one vote: casting locks the member's voter record and the election in one database transaction, checks eligibility, the voting window and the credential, stores the encrypted ballot, then marks the member as voted. Two tabs, double clicks or an online and a kiosk attempt at the same moment produce one ballot.
 - Secrecy: the ballot box stores no member, IP address, device or time. Choices are sealed with the election public key and padded so their length reveals nothing. The private key exists only as shares sealed to each key holder's personal key; it is rebuilt in memory at the canvass and discarded.
 - Tamper evidence: ballots and audit records are hash-chained and the database refuses updates and deletions on them. Verify Integrity recomputes the chains and checks the program files against the freeze made when the ballot was locked. The final chain hash is printed on the Certificate of Canvass.
-- Staff: passwords hashed with Argon2id (bcrypt when unavailable), two-factor sign-in for everyone, lockout after 5 wrong passwords, password and 2FA re-entered for every approval.
+- Staff: passwords hashed with Argon2id (bcrypt when unavailable), lockout after 5 wrong passwords, password re-entered for every approval. Sign-in uses the password only, so every staff member needs a strong password that is not shared or reused.
 - Web: CSRF tokens on every form, strict Content-Security-Policy, escaped output, prepared statements only, uploads re-encoded and stored outside the web folders.
 
 **Residual risk.** One-time codes and kiosk passes show roughly when a member voted, and the ballot chain shows the order of ballots. Someone with full access to the raw database could try to compare the two. Keep raw database access with the System Administrator only, never with ElecCom members or candidates. The system stores only the date on the voter record and on the successful-vote audit entry, and archiving removes one-time code and kiosk pass times. Once the key shares are destroyed, ballot order can no longer reveal any vote.
@@ -236,9 +230,7 @@ member/      public member pages: candidates, results, ballot tracker
 candidate/   candidate portal
 assets/      css, js, images, local vendor files
 storage/     uploads, backups, exports, logs (no web access)
-sql/         master.sql, schema_clean.sql, schema_demo.sql
+sql/         master.sql, schema_clean.sql, schema_demo.sql, update_remove_authenticator.sql
 cli/         command-line tools
 tests/       UTC-01 to UTC-25
 ```
-#   c o o p e r a t i v e - e l e c t i o n  
- 

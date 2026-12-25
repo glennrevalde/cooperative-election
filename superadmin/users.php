@@ -43,7 +43,7 @@ if (is_post() && post('action') === 'add') {
     redirect('superadmin/user_edit.php', ['id' => $id]);
 }
 
-$users = rows('SELECT u.*, f.user_id AS has2fa FROM users u LEFT JOIN user_2fa f ON f.user_id = u.id ORDER BY u.is_active DESC, u.full_name', [], mdb());
+$users = rows('SELECT * FROM users ORDER BY is_active DESC, full_name', [], mdb());
 $grants = [];
 foreach (rows('SELECT a.user_id, d.label, a.role_code FROM user_access a JOIN election_databases d ON d.id = a.database_id ORDER BY d.label', [], mdb()) as $g) {
     $grants[$g['user_id']][$g['label']][] = role_label($g['role_code']);
@@ -72,7 +72,7 @@ $q = mb_strtolower(get('q'));
           <?php if (empty($grants[$u['id']])): ?><span class="muted">None</span><?php endif; ?>
           <?php foreach ($grants[$u['id']] ?? [] as $label => $roles): ?><div><?= e($label) ?>: <?= e(implode(', ', $roles)) ?></div><?php endforeach; ?>
         </td>
-        <td data-label="Status"><?= $status ?><?= $u['has2fa'] ? '' : '<div class="small muted">2FA not set up</div>' ?></td>
+        <td data-label="Status"><?= $status ?></td>
         <td data-label="Last sign-in" class="small"><?= e(fmt_date($u['last_login_at'], true) ?: 'Never') ?></td>
         <td class="actions"><a class="btn btn-sm btn-light" href="<?= e(url('superadmin/user_edit.php', ['id' => $u['id']])) ?>">Edit and access</a></td>
       </tr>
@@ -90,7 +90,7 @@ $q = mb_strtolower(get('q'));
       <div class="field"><label for="username">Username</label><input type="text" id="username" name="username" required></div>
       <div class="field"><label for="email">Email</label><input type="email" id="email" name="email"></div>
       <div class="field"><label for="password">Temporary password</label><input type="text" id="password" name="password" placeholder="Leave blank to generate one">
-        <div class="help">The user must change it at first sign-in and set up two-factor sign-in.</div></div>
+        <div class="help">The user must change it at first sign-in.</div></div>
     </div>
     <label class="check"><input type="checkbox" name="is_superadmin" value="1"> Super Admin (manages databases, users and access)</label>
     <div class="form-actions"><button class="btn">Create user</button></div>

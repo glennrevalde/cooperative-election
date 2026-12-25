@@ -167,7 +167,7 @@ staff_header($e['title'], $actions, ['wide' => true, 'sub' => e(status_label($e[
           <form method="post" class="mt"><?= csrf_field() ?><input type="hidden" name="id" value="<?= $eid ?>"><input type="hidden" name="action" value="request"><input type="hidden" name="what" value="<?= e($k) ?>">
             <div class="field mb-0"><label class="sr-only" for="note-<?= e($k) ?>">Note</label><input type="text" id="note-<?= e($k) ?>" name="note" placeholder="Note for the approver (optional)"></div>
             <button class="btn btn-sm mt"><?= $k === 'destroy_keys' ? 'Request destruction' : 'Request approval' ?></button></form>
-          <p class="small muted mt mb-0">A second Election Committee member approves with password and two-factor code. The Chair must be one of the two.</p>
+          <p class="small muted mt mb-0">A second Election Committee member approves by entering their password. The Chair must be one of the two.</p>
         <?php endif; ?>
       </div>
     <?php endforeach; ?>

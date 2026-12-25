@@ -11,8 +11,20 @@ if (is_post()) {
     $res = staff_attempt_login($username, (string) ($_POST['password'] ?? ''));
     switch ($res['status']) {
         case 'ok':
-            $_SESSION['auth_pending'] = ['uid' => (int) $res['user']['id'], 'at' => time()];
-            redirect(staff_2fa_row((int) $res['user']['id']) ? 'admin/verify_2fa.php' : 'admin/setup_2fa.php');
+            staff_finish_login((int) $res['user']['id']);
+            $next = $_SESSION['after_login'] ?? '';
+            unset($_SESSION['after_login']);
+            if (is_superadmin() && empty($_SESSION['db_id'])) {
+                redirect('superadmin/index.php');
+            }
+            if (empty($_SESSION['db_id'])) {
+                redirect('admin/select_db.php');
+            }
+            if ($next && strpos($next, '/admin/login') === false) {
+                header('Location: ' . $next);
+                exit;
+            }
+            redirect('admin/dashboard.php');
             break;
         case 'locked':
             $error = 'This account is locked after too many wrong attempts. Try again after ' . date('g:i A', strtotime($res['until'])) . '.';

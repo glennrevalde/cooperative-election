@@ -257,9 +257,9 @@ function approval_cancel(int $id): void
 /**
  * Second person approves and the action runs immediately.
  * Rules: approver differs from requester, both are ElecCom, one of them is the Chair,
- * and the approver re-enters password and 2FA code.
+ * and the approver re-enters the password.
  */
-function approval_execute(int $approvalId, string $password, string $code, array $extra = []): array
+function approval_execute(int $approvalId, string $password, array $extra = []): array
 {
     $u = staff_user();
     $a = row("SELECT * FROM election_approvals WHERE id = ? AND status = 'pending'", [$approvalId]);
@@ -279,9 +279,9 @@ function approval_execute(int $approvalId, string $password, string $code, array
     if (!user_is_chair((int) $u['id']) && !user_is_chair((int) $a['requested_by'])) {
         return ['ok' => false, 'error' => 'The ElecCom Chair must either make or approve this request.'];
     }
-    if (!staff_reauth((int) $u['id'], $password, $code)) {
+    if (!staff_reauth((int) $u['id'], $password)) {
         audit('approval_reauth_failed', ['approval_id' => $approvalId], ['election_id' => (int) $e['id'], 'flagged' => true]);
-        return ['ok' => false, 'error' => 'Password or 2FA code is not correct. If you used this code a moment ago, wait for the next one.'];
+        return ['ok' => false, 'error' => 'The password is not correct.'];
     }
     $problems = election_precheck($e, $a['action']);
     if ($problems) {

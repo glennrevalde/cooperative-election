@@ -43,16 +43,6 @@ CREATE TABLE users (
   UNIQUE KEY uq_username (username)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-DROP TABLE IF EXISTS user_2fa;
-CREATE TABLE user_2fa (
-  user_id INT UNSIGNED NOT NULL,
-  secret_enc VARCHAR(255) NOT NULL,
-  enabled_at DATETIME NOT NULL,
-  last_used_step BIGINT NOT NULL DEFAULT 0,
-  PRIMARY KEY (user_id),
-  CONSTRAINT fk_2fa_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
 DROP TABLE IF EXISTS key_holders;
 CREATE TABLE key_holders (
   user_id INT UNSIGNED NOT NULL,
@@ -162,14 +152,6 @@ INSERT INTO `users` (`id`, `username`, `full_name`, `email`, `password_hash`, `i
 (5, 'elecom2', 'Imelda Sarmiento', 'elecom2@example.com', '$2y$10$XBuqxSMSPR6yHIkGJi3RE.9Ui7qWgd6S0oBLV83Uus56F9PIWXR9q', 0, 1, 0, 0, NULL, NULL, NULL, 1, '2026-12-20 08:00:00', NULL),
 (6, 'officer', 'Danilo Pacquing', 'officer@example.com', '$2y$10$cO5vqA8mi/YbtMXKwYmBeuMB8dCkBITG4qlt.HTMs9S7GZDwHfroK', 0, 1, 0, 0, NULL, NULL, NULL, 1, '2026-12-20 08:00:00', NULL),
 (7, 'auditor', 'Corazon Villareal', 'auditor@example.com', '$2y$10$VCY7VEm0OFx4Xt0dH2AdKeEcP5SUB0Ha/T4L7Q76aeFahHEuq7h9q', 0, 1, 0, 0, NULL, NULL, NULL, 1, '2026-12-20 08:00:00', NULL);
-
-INSERT INTO `user_2fa` (`user_id`, `secret_enc`, `enabled_at`, `last_used_step`) VALUES
-(2, 'plain:JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP', '2026-12-20 08:00:00', 0),
-(3, 'plain:JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP', '2026-12-20 08:00:00', 0),
-(4, 'plain:JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP', '2026-12-20 08:00:00', 0),
-(5, 'plain:JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP', '2026-12-20 08:00:00', 0),
-(6, 'plain:JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP', '2026-12-20 08:00:00', 0),
-(7, 'plain:JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP', '2026-12-20 08:00:00', 0);
 
 INSERT INTO `key_holders` (`user_id`, `public_key`, `secret_enc`, `salt`, `nonce`, `created_at`, `updated_at`) VALUES
 (3, '5Rn6eS08Jh2GIxISJ8a13XYcXEjl4VnlwLC+nkyCgQE=', 'G5LXXLYV65gWlwc+071HwH2V9hpYOSU73vxkefB7LAz2iZqIjJhNERA3v4PPlYY0', 'xnP3m8gAAOst++oUV/SrcA==', 'ZYmwOVs3cPH4DzrcQaLEhZ+G/TGeeYwZ', '2026-12-20 08:00:00', NULL),

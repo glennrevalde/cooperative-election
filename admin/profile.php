@@ -40,7 +40,6 @@ staff_header('My account');
       <dt>Username</dt><dd><?= e($me['username']) ?></dd>
       <dt>Email</dt><dd><?= e($me['email'] ?: 'None') ?></dd>
       <dt>Last sign-in</dt><dd><?= e(fmt_date($me['last_login_at'], true)) ?></dd>
-      <dt>Two-factor</dt><dd>On</dd>
     </dl>
     <h3 class="mt-lg">Access</h3>
     <?php if (!$access && !$me['is_superadmin']): ?>

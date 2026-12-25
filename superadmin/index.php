@@ -7,17 +7,15 @@ $dbs = registry_all();
 $users = rows('SELECT * FROM users ORDER BY full_name', [], mdb());
 $active = count(array_filter($users, fn($u) => (int) $u['is_active']));
 $locked = count(array_filter($users, fn($u) => $u['locked_until'] && strtotime($u['locked_until']) > time()));
-$no2fa = (int) val('SELECT COUNT(*) FROM users u LEFT JOIN user_2fa f ON f.user_id = u.id WHERE f.user_id IS NULL AND u.is_active = 1', [], mdb());
 $recent = rows('SELECT * FROM master_audit_log ORDER BY id DESC LIMIT 12', [], mdb());
 
 staff_header('Super Admin', '<a class="btn" href="' . e(url('superadmin/databases.php#add')) . '">Add database</a><a class="btn btn-light" href="' . e(url('superadmin/users.php#add')) . '">Add user</a>', ['wide' => true]);
 echo superadmin_tabs('index');
 ?>
-<div class="grid grid-4">
+<div class="grid grid-3">
   <div class="stat"><div class="stat-label">Databases switched on</div><div class="stat-value"><?= count(array_filter($dbs, fn($d) => (int) $d['is_active'])) ?></div><div class="stat-note">of <?= count($dbs) ?> registered</div></div>
   <div class="stat"><div class="stat-label">Active users</div><div class="stat-value"><?= $active ?></div><div class="stat-note"><?= count($users) - $active ?> disabled</div></div>
   <div class="stat"><div class="stat-label">Locked right now</div><div class="stat-value"><?= $locked ?></div><div class="stat-note">after wrong passwords</div></div>
-  <div class="stat"><div class="stat-label">Without two-factor yet</div><div class="stat-value"><?= $no2fa ?></div><div class="stat-note">will set it up at first sign-in</div></div>
 </div>
 
 <div class="card mt-lg">

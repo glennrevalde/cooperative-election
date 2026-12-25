@@ -68,10 +68,6 @@ if (is_post()) {
         update('users', ['password_hash' => staff_password_hash($pw), 'must_change_password' => 1, 'failed_logins' => 0, 'locked_until' => null, 'updated_at' => now()], 'id = ?', [$id], mdb());
         $_SESSION['new_password'] = ['user' => $u['username'], 'password' => $pw];
         master_audit('password_reset', ['user' => $u['username']]);
-    } elseif ($action === 'reset_2fa') {
-        q('DELETE FROM user_2fa WHERE user_id = ?', [$id], mdb());
-        master_audit('2fa_reset', ['user' => $u['username']]);
-        flash('success', 'Two-factor sign-in was reset. The user will set it up again at the next sign-in.');
     } elseif ($action === 'unlock') {
         update('users', ['failed_logins' => 0, 'locked_until' => null], 'id = ?', [$id], mdb());
         master_audit('user_unlocked', ['user' => $u['username']]);
@@ -85,7 +81,6 @@ $have = [];
 foreach (rows('SELECT database_id, role_code FROM user_access WHERE user_id = ?', [$id], mdb()) as $g) {
     $have[$g['database_id']][$g['role_code']] = true;
 }
-$has2fa = (bool) val('SELECT 1 FROM user_2fa WHERE user_id = ?', [$id], mdb());
 $isHolder = (bool) val('SELECT 1 FROM key_holders WHERE user_id = ?', [$id], mdb());
 $newpw = $_SESSION['new_password'] ?? null;
 unset($_SESSION['new_password']);
@@ -112,14 +107,12 @@ if ($newpw && $newpw['user'] === $u['username']): ?>
   <div class="card">
     <h2>Security</h2>
     <dl class="dl">
-      <dt>Two-factor</dt><dd><?= $has2fa ? 'Set up' : 'Not set up yet' ?></dd>
       <dt>Election key</dt><dd><?= $isHolder ? 'Passphrase set' : 'None' ?></dd>
       <dt>Last sign-in</dt><dd><?= e(fmt_date($u['last_login_at'], true) ?: 'Never') ?></dd>
       <dt>Locked</dt><dd><?= $u['locked_until'] && strtotime($u['locked_until']) > time() ? 'Until ' . e(fmt_date($u['locked_until'], true)) : 'No' ?></dd>
     </dl>
     <div class="btn-row mt">
       <form method="post" data-confirm="Create a new temporary password for this user?"><?= csrf_field() ?><input type="hidden" name="id" value="<?= (int) $id ?>"><input type="hidden" name="action" value="reset_password"><button class="btn btn-light btn-sm">Reset password</button></form>
-      <?php if ($has2fa): ?><form method="post" data-confirm="Reset two-factor sign-in? The user sets it up again at next sign-in."><?= csrf_field() ?><input type="hidden" name="id" value="<?= (int) $id ?>"><input type="hidden" name="action" value="reset_2fa"><button class="btn btn-light btn-sm">Reset two-factor</button></form><?php endif; ?>
       <form method="post"><?= csrf_field() ?><input type="hidden" name="id" value="<?= (int) $id ?>"><input type="hidden" name="action" value="unlock"><button class="btn btn-light btn-sm">Unlock</button></form>
     </div>
   </div>

@@ -2,10 +2,10 @@
 /**
  * Test Case ID: UTC-01
  * Module: Authentication
- * Unit: staff_attempt_login(), staff_verify_totp()
+ * Unit: staff_attempt_login(), staff_reauth()
  * Role: Any staff role
- * Description: Staff login with the correct password and 2FA code succeeds.
- * Expected: Password check returns ok, the current 2FA code is accepted once and the same code is refused the second time.
+ * Description: Staff login with the correct password succeeds.
+ * Expected: The right password returns ok, a wrong password is refused, and the same rule applies when a password is re-entered for an approval.
  *
  * Complete test steps, assertions, fixtures and doubles are contained in this file.
  * @standalone-utc v1
@@ -39,14 +39,13 @@ function finish(string $id): void
 
 // ---------- steps ----------
 $tag = bin2hex(random_bytes(3));
-$secret = totp_new_secret();
 $uid = insert('users', ['username' => "utc01_$tag", 'full_name' => 'UTC 01', 'password_hash' => staff_password_hash('Right@Pass2026'), 'is_active' => 1, 'created_at' => now()], mdb());
-insert('user_2fa', ['user_id' => $uid, 'secret_enc' => secret_encrypt($secret), 'enabled_at' => now(), 'last_used_step' => 0], mdb());
+$res = staff_attempt_login("utc01_$tag", 'Wrong@Pass2026');
+check($res['status'] === 'invalid', 'wrong password refused');
 $res = staff_attempt_login("utc01_$tag", 'Right@Pass2026');
-check($res['status'] === 'ok', 'password accepted');
-$code = totp_code($secret, intdiv(time(), 30));
-check(staff_verify_totp($uid, $code), '2FA code accepted');
-check(!staff_verify_totp($uid, $code), 'the same 2FA code cannot be used twice');
-check(!staff_verify_totp($uid, '000000') || $code === '000000', 'a wrong 2FA code is refused');
+check($res['status'] === 'ok' && (int) $res['user']['id'] === $uid, 'correct password accepted');
+check((int) val('SELECT failed_logins FROM users WHERE id = ?', [$uid], mdb()) === 0, 'failed sign-in count is cleared');
+check(staff_reauth($uid, 'Right@Pass2026'), 'correct password accepted for an approval');
+check(!staff_reauth($uid, 'Wrong@Pass2026'), 'wrong password refused for an approval');
 
 finish('UTC-01');

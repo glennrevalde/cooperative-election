@@ -5,7 +5,7 @@ $u = require_staff(ROLES_ELECOM);
 if (is_post()) {
     $id = post_int('approval_id');
     if (post('action') === 'approve') {
-        $res = approval_execute($id, (string) ($_POST['password'] ?? ''), (string) post('code'));
+        $res = approval_execute($id, (string) ($_POST['password'] ?? ''));
         flash($res['ok'] ? 'success' : 'error', $res['ok'] ? 'Approved. The action was carried out.' : $res['error']);
     } elseif (post('action') === 'cancel') {
         approval_cancel($id);
@@ -34,10 +34,7 @@ staff_header('Approvals', '', ['sub' => 'Critical actions need two Election Comm
     <?php else: ?>
       <form method="post" autocomplete="off" class="fieldset" data-confirm="Approve and carry out: <?= e($labels[$a['action']]['label'] ?? '') ?>?">
         <?= csrf_field() ?><input type="hidden" name="approval_id" value="<?= (int) $a['id'] ?>"><input type="hidden" name="action" value="approve">
-        <div class="fields-2">
-          <div class="field"><label for="pw<?= (int) $a['id'] ?>">Your password</label><input type="password" id="pw<?= (int) $a['id'] ?>" name="password" required></div>
-          <div class="field"><label for="code<?= (int) $a['id'] ?>">Your 2FA code</label><input type="text" id="code<?= (int) $a['id'] ?>" name="code" inputmode="numeric" maxlength="7" required></div>
-        </div>
+        <div class="field"><label for="pw<?= (int) $a['id'] ?>">Your password</label><input type="password" id="pw<?= (int) $a['id'] ?>" name="password" required></div>
         <button class="btn">Approve and run</button>
       </form>
     <?php endif; ?>

@@ -58,7 +58,6 @@ require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/crypto.php';
 require_once __DIR__ . '/chain.php';
 require_once __DIR__ . '/shamir.php';
-require_once __DIR__ . '/totp.php';
 require_once __DIR__ . '/roles.php';
 require_once __DIR__ . '/audit.php';
 require_once __DIR__ . '/csrf.php';

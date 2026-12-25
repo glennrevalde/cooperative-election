@@ -1,6 +1,6 @@
 <?php
 /*
- * Staff authentication (master database): password, TOTP two-factor,
+ * Staff authentication (master database): password sign-in,
  * lockouts, database selection and role checks.
  */
 
@@ -93,49 +93,10 @@ function staff_attempt_login(string $username, string $password): array
     return ['status' => 'ok', 'user' => $user, 'until' => null];
 }
 
-function staff_2fa_row(int $userId): ?array
-{
-    return row('SELECT * FROM user_2fa WHERE user_id = ?', [$userId], mdb());
-}
-
-/** Verifies a 2FA code for a user, preventing reuse of the same code. */
-function staff_verify_totp(int $userId, string $code): bool
-{
-    $r = staff_2fa_row($userId);
-    if (!$r) {
-        return false;
-    }
-    $secret = secret_decrypt($r['secret_enc']);
-    if (!$secret) {
-        return false;
-    }
-    $step = totp_verify($secret, $code, (int) $r['last_used_step']);
-    if (!$step) {
-        return false;
-    }
-    $data = ['last_used_step' => $step];
-    if (strpos($r['secret_enc'], 'plain:') === 0) {
-        $data['secret_enc'] = secret_encrypt($secret);
-    }
-    update('user_2fa', $data, 'user_id = ?', [$userId], mdb());
-    return true;
-}
-
-function staff_pending(): ?array
-{
-    $p = $_SESSION['auth_pending'] ?? null;
-    if (!$p || time() - $p['at'] > 300) {
-        unset($_SESSION['auth_pending']);
-        return null;
-    }
-    return $p;
-}
-
 function staff_finish_login(int $userId): void
 {
     $u = row('SELECT * FROM users WHERE id = ?', [$userId], mdb());
     session_regenerate_id(true);
-    unset($_SESSION['auth_pending']);
     $_SESSION['user'] = [
         'id' => (int) $u['id'],
         'username' => $u['username'],
@@ -287,14 +248,11 @@ function staff_logout(): void
     session_destroy();
 }
 
-/** Re-checks password and 2FA code for approvals and other sensitive steps. */
-function staff_reauth(int $userId, string $password, string $code): bool
+/** Re-checks the password for approvals and other sensitive steps. */
+function staff_reauth(int $userId, string $password): bool
 {
     $u = row('SELECT password_hash FROM users WHERE id = ?', [$userId], mdb());
-    if (!$u || !password_verify($password, $u['password_hash'])) {
-        return false;
-    }
-    return staff_verify_totp($userId, $code);
+    return $u && password_verify($password, $u['password_hash']);
 }
 
 function user_name(?int $id): string

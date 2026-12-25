@@ -14,7 +14,7 @@ function app_key(): string
     return hex2bin($hex);
 }
 
-/** Encrypts a short secret (2FA secrets, stored passwords) with the app key. */
+/** Encrypts a short secret (stored passwords, API keys) with the app key. */
 function secret_encrypt(string $plain): string
 {
     $nonce = random_bytes(SODIUM_CRYPTO_SECRETBOX_NONCEBYTES);
@@ -25,10 +25,6 @@ function secret_decrypt(string $stored): ?string
 {
     if ($stored === '') {
         return '';
-    }
-    if (strpos($stored, 'plain:') === 0) {
-        // Seed data only: re-encrypted with the app key on first use.
-        return substr($stored, 6);
     }
     $raw = base64_decode($stored, true);
     if ($raw === false || strlen($raw) <= SODIUM_CRYPTO_SECRETBOX_NONCEBYTES) {
